@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diario — webapp per PC</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237c3aed%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23db2777%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Cpath%20d%3D%27M32%2019c-4-3.4-9.2-4.8-16-4.2v31.4c6.8-.6%2012%20.8%2016%204.2%204-3.4%209.2-4.8%2016-4.2V14.8c-6.8-.6-12%20.8-16%204.2z%27%20fill%3D%27%23ffffff%27%2F%3E%3Cpath%20d%3D%27M32%2019v31.4%27%20stroke%3D%27%23c4b5fd%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M21%2024.5c2.6-.2%204.8.2%206.8%201.2M21%2031c2.6-.2%204.8.2%206.8%201.2M21%2037.5c2.6-.2%204.8.2%206.8%201.2M36.2%2025.7c2-1%204.2-1.4%206.8-1.2M36.2%2032.2c2-1%204.2-1.4%206.8-1.2M36.2%2038.7c2-1%204.2-1.4%206.8-1.2%27%20stroke%3D%27%23a78bfa%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<meta name="theme-color" content="#7c3aed">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="Diario sul PC: legge e scrive lo stesso diario-sync.zip dell'app Android. I dati restano sul tuo computer.">
+<style>
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef2f5; --text:#1a1d1f; --muted:#5a646b;
+  --primary:#0b6e7d; --on-primary:#ffffff; --primary-soft:#d7eef2; --border:#dde3e8;
+  --danger:#b3261e; --warn-bg:#fff3d6; --warn-text:#6b4e00; --ok:#1c7c3c; --shadow:0 2px 10px rgba(20,40,50,.10);
+  --radius:20px;
+}
+html[data-theme="dark"]{
+  --bg:#12161a; --surface:#1d2329; --surface2:#262e36; --text:#e8ecee; --muted:#a7b2ba;
+  --primary:#4fc3d4; --on-primary:#062a31; --primary-soft:#173a41; --border:#333d46;
+  --danger:#f2b8b5; --warn-bg:#3d320f; --warn-text:#ffd97a; --ok:#7dd79a; --shadow:0 2px 12px rgba(0,0,0,.45);
+}
+
+/* ===== Temi Vetro (glassmorphism, come Notes Drive): gradiente morbido con
+   macchie di colore, pannelli traslucidi sfocati, bordi chiari ===== */
+html[data-theme="vetro-azzurro"]{
+  color-scheme:light;
+  --bg:#e6eef9; --surface:rgba(255,255,255,.72); --surface2:rgba(255,255,255,.50);
+  --text:#10213f; --muted:#3f526e; --primary:#ff9f6b; --on-primary:#3a1a05;
+  --primary-soft:rgba(127,178,255,.30); --border:rgba(255,255,255,.85);
+  --danger:#b3261e; --warn-bg:rgba(255,243,214,.85); --warn-text:#6b4e00; --ok:#14632e;
+  --shadow:0 10px 34px rgba(28,52,100,.14),inset 0 1px 0 rgba(255,255,255,.9);
+  --accent:#1e50be; --ink-rgb:18,40,80;
+  --body-bg:radial-gradient(700px 480px at 88% 6%,rgba(255,200,170,.55),transparent 70%),
+    radial-gradient(760px 560px at 6% 94%,rgba(120,170,255,.55),transparent 70%),
+    linear-gradient(135deg,#c5dcf8 0%,#e6eef9 42%,#eee8f4 100%);
+}
+html[data-theme="vetro-rosa"]{
+  color-scheme:light;
+  --bg:#fbe9f1; --surface:rgba(255,255,255,.72); --surface2:rgba(255,255,255,.50);
+  --text:#3f1d2b; --muted:#633d4f; --primary:#ffa26b; --on-primary:#3d1a05;
+  --primary-soft:rgba(255,143,184,.30); --border:rgba(255,255,255,.85);
+  --danger:#b3261e; --warn-bg:rgba(255,243,214,.85); --warn-text:#6b4e00; --ok:#14632e;
+  --shadow:0 10px 34px rgba(110,40,70,.14),inset 0 1px 0 rgba(255,255,255,.9);
+  --accent:#b01555; --ink-rgb:80,28,50;
+  --body-bg:radial-gradient(700px 480px at 88% 6%,rgba(255,205,160,.55),transparent 70%),
+    radial-gradient(760px 560px at 6% 94%,rgba(255,150,190,.55),transparent 70%),
+    linear-gradient(135deg,#f8d3e3 0%,#fbe9f1 42%,#fff0dc 100%);
+}
+html[data-theme="vetro-viola"]{
+  color-scheme:light;
+  --bg:#efe8f7; --surface:rgba(255,255,255,.72); --surface2:rgba(255,255,255,.50);
+  --text:#25143f; --muted:#584b74; --primary:#ff8fb8; --on-primary:#3d0a22;
+  --primary-soft:rgba(124,58,237,.16); --border:rgba(255,255,255,.85);
+  --danger:#b3261e; --warn-bg:rgba(255,243,214,.85); --warn-text:#6b4e00; --ok:#14632e;
+  --shadow:0 10px 34px rgba(70,40,110,.16),inset 0 1px 0 rgba(255,255,255,.9);
+  --accent:#6730c5; --ink-rgb:50,28,90;
+  --body-bg:radial-gradient(700px 480px at 88% 6%,rgba(255,170,200,.50),transparent 70%),
+    radial-gradient(760px 560px at 6% 94%,rgba(170,140,255,.55),transparent 70%),
+    linear-gradient(135deg,#dccdf5 0%,#efe8f7 42%,#f8e9ee 100%);
+}
+html[data-theme^="vetro-"] body{background:var(--body-bg) fixed}
+html[data-theme^="vetro-"] header{background:rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  border-bottom:1px solid rgba(255,255,255,.85)}
+html[data-theme^="vetro-"] .card{background:rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.88);border-radius:24px}
+html[data-theme^="vetro-"] .post{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);
+  transition:background .2s,transform .18s}
+html[data-theme^="vetro-"] .post:hover{background:rgba(255,255,255,.85);border-color:#fff}
+html[data-theme^="vetro-"] button{background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);
+  transition:transform .18s,background .2s,box-shadow .2s}
+html[data-theme^="vetro-"] button:hover{background:#fff;transform:translateY(-1px)}
+html[data-theme^="vetro-"] button.primary{background:var(--primary);color:var(--on-primary);
+  border-color:transparent;font-weight:600;box-shadow:0 6px 18px rgba(246,162,107,.5)}
+html[data-theme^="vetro-"] button.primary:hover{box-shadow:0 10px 24px rgba(246,162,107,.55)}
+html[data-theme^="vetro-"] button.danger{background:rgba(255,255,255,.6);color:var(--danger);border-color:rgba(179,38,30,.45)}
+html[data-theme^="vetro-"] select,html[data-theme^="vetro-"] input[type="text"],
+html[data-theme^="vetro-"] input[type="search"],html[data-theme^="vetro-"] input[type="datetime-local"],
+html[data-theme^="vetro-"] textarea{background:rgba(255,255,255,.72);border:1px solid rgba(var(--ink-rgb),.12);
+  border-radius:14px;transition:border-color .15s,box-shadow .2s}
+html[data-theme^="vetro-"] input[type="search"]{border-radius:999px}
+html[data-theme^="vetro-"] select:focus,html[data-theme^="vetro-"] input:focus,
+html[data-theme^="vetro-"] textarea:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--primary-soft)}
+html[data-theme^="vetro-"] .chip{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85)}
+html[data-theme^="vetro-"] .moods button.sel{outline:3px solid var(--accent);background:var(--primary-soft)}
+html[data-theme^="vetro-"] .actChips button.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme^="vetro-"] dialog{background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:0 30px 80px rgba(var(--ink-rgb),.3)}
+html[data-theme^="vetro-"] dialog::backdrop{background:rgba(var(--ink-rgb),.28);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html[data-theme^="vetro-"] .calDay{background:transparent;border-color:transparent}
+html[data-theme^="vetro-"] .calDay.has{background:rgba(255,255,255,.55)}
+html[data-theme^="vetro-"] .calDay.sel{background:var(--accent);color:#fff}
+html[data-theme^="vetro-"] .tagBtn{background:rgba(255,255,255,.55)}
+html[data-theme^="vetro-"] .tagBtn.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme^="vetro-"] a{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){html[data-theme^="vetro-"] *{transition:none!important}}
+#themeSel{width:auto;flex:none;border-radius:999px;padding:8px 12px;cursor:pointer}
+
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header .logo{font-size:26px}
+header h1{font-size:21px;margin:0;font-weight:700}
+header .sub{color:var(--muted);font-size:13px}
+header .spacer{flex:1}
+button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);padding:8px 16px;white-space:nowrap}
+button:hover{filter:brightness(1.05)}
+button.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:600}
+button.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+button:disabled{opacity:.45;cursor:default}
+select,input[type="text"],input[type="search"],input[type="datetime-local"],textarea{
+  font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:9px 12px;width:100%}
+textarea{min-height:150px;resize:vertical}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+#openScreen{max-width:760px;margin:26px auto;padding:30px 32px}
+#openScreen h2{margin-top:0;font-size:26px}
+#openScreen ol{padding-left:22px}
+#openScreen li{margin:7px 0}
+.note{background:var(--primary-soft);border-radius:14px;padding:12px 16px;margin:16px 0;font-size:14px}
+.warn{background:var(--warn-bg);color:var(--warn-text);border-radius:14px;padding:12px 16px;margin:16px 0;font-size:14px}
+.big-open{font-size:17px;padding:14px 26px;margin:10px 0 4px}
+#statusBar{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 16px}
+#statusBar .file{font-weight:600;word-break:break-all}
+#saveStatus{display:none;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+#saveStatus.on{display:inline-block}
+#saveStatus.dirty{color:var(--warn-text);background:var(--warn-bg)}
+#saveStatus.saving{color:var(--muted);background:var(--surface2)}
+#saveStatus.saved{color:var(--ok);background:transparent;font-weight:600}
+#saveStatus.error{color:var(--warn-text);background:var(--warn-bg);cursor:pointer;text-decoration:underline}
+#layout{display:none;grid-template-columns:300px minmax(0,780px);gap:22px;align-items:start;justify-content:center}
+#sidebar{position:sticky;top:86px;padding:18px}
+#sidebar h3{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.calHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calHead .calTitle{font-weight:700;text-transform:capitalize}
+.calHead button{padding:4px 12px;font-size:17px;line-height:1.2}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.calGrid .dow{font-size:11.5px;color:var(--muted);font-weight:700;padding:3px 0}
+.calDay{position:relative;border:1px solid transparent;background:transparent;border-radius:12px;
+  padding:7px 0 9px;font-size:14px;color:var(--muted)}
+.calDay.has{color:var(--text);font-weight:700;background:var(--surface2)}
+.calDay.has::after{content:"";position:absolute;left:50%;bottom:3px;transform:translateX(-50%);
+  width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.calDay.today{outline:2px solid var(--primary);outline-offset:-2px}
+.calDay.sel{background:var(--primary);color:var(--on-primary)}
+.calDay.sel::after{background:var(--on-primary)}
+.calDay:hover{border-color:var(--primary)}
+.sideBtn{width:100%;margin-top:10px;padding:8px}
+#tagList{display:flex;flex-wrap:wrap;gap:7px}
+.tagBtn{padding:5px 12px;font-size:13.5px}
+.tagBtn .n{color:var(--muted);font-size:12px;margin-left:4px}
+.tagBtn.sel{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:700}
+.tagBtn.sel .n{color:var(--on-primary)}
+#blogCol{min-width:0}
+#blogTools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+#newBtn{padding:12px 22px;font-size:16px}
+#countLine{color:var(--muted);font-size:13.5px}
+#filterBar{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;
+  padding:10px 14px;font-size:14px}
+#filterBar.on{display:flex}
+.filterChip{background:var(--primary-soft);border:1px solid var(--border);border-radius:999px;padding:4px 13px;font-weight:600}
+.post{padding:26px 30px;margin-bottom:20px;cursor:pointer}
+.post .when{color:var(--muted);font-size:13.5px;text-transform:capitalize}
+.post h2{margin:4px 0 10px;font-size:27px;line-height:1.25;overflow-wrap:anywhere}
+.post .body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.5px}
+.post img.photo{max-width:100%;max-height:70vh;object-fit:contain;border-radius:16px;display:block;
+  margin:16px auto;background:var(--surface2);cursor:zoom-in}
+.post audio{width:100%;margin:14px 0 4px}
+.post .metaLine{color:var(--muted);font-size:13.5px;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px 13px;font-size:13.5px}
+.reminder{font-weight:600;margin:12px 0 0}
+.reminder.done{color:var(--muted);text-decoration:line-through;font-weight:400}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.emptyBlog{padding:44px 26px;text-align:center;color:var(--muted)}
+dialog{border:1px solid var(--border);border-radius:22px;background:var(--surface);color:var(--text);
+  width:min(720px,94vw);max-height:92vh;overflow:auto;padding:24px 28px;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin-top:0}
+.moods{display:flex;gap:8px;flex-wrap:wrap}
+.moods button{font-size:24px;padding:7px 13px;border-radius:16px}
+.moods button.sel{outline:3px solid var(--primary);background:var(--primary-soft)}
+.moods button small{display:block;font-size:11px;color:var(--muted)}
+.actChips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.actChips button{padding:5px 13px;font-size:13.5px}
+.actChips button.sel{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#editorPhotoPreview{max-width:100%;max-height:260px;object-fit:contain;border-radius:14px;display:none;margin-top:10px;background:var(--surface2)}
+.checkline{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:14.5px}
+.checkline input{width:19px;height:19px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#22282d;color:#fff;
+  padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.on{opacity:1;transform:translateX(-50%)}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:0 16px 30px;max-width:860px;margin:0 auto}
+header #search{width:min(320px,44vw);border-radius:999px}
+header #sortSel{width:auto;flex:none;border-radius:999px;padding:8px 12px;cursor:pointer}
+@media (max-width:900px){
+  #layout{grid-template-columns:minmax(0,780px)}
+  #sidebar{position:static}
+  .calGrid{max-width:360px;margin:0 auto}
+  .row2{grid-template-columns:1fr}
+  #openScreen{padding:22px}
+  .post{padding:20px}
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo" aria-hidden="true">📔</span>
+  <div>
+    <h1>Diario</h1>
+    <div class="sub">Webapp per PC · stesso archivio dell'app Android</div>
+  </div>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="🔍 Cerca nelle voci…" aria-label="Cerca nelle voci" style="display:none">
+  <select id="sortSel" aria-label="Ordinamento" style="display:none">
+    <option value="0">Più recenti prima</option>
+    <option value="1">Più vecchie prima</option>
+    <option value="2">Ultima modifica</option>
+    <option value="3">Promemoria più vicini</option>
+  </select>
+  <label for="themeSel" style="margin:0">Tema</label>
+  <select id="themeSel" aria-label="Tema della webapp">
+    <option value="auto">🌗 Sistema</option>
+    <option value="light">☀️ Chiaro</option>
+    <option value="dark">🌙 Scuro</option>
+    <option value="vetro-azzurro">🩵 Vetro azzurro</option>
+    <option value="vetro-rosa">🩷 Vetro rosa</option>
+    <option value="vetro-viola">💜 Vetro viola</option>
+  </select>
+  <button id="openBtnTop" type="button" style="display:none" title="Scegli un altro diario-sync.zip (diventerà quello ricordato)">Cambia file</button>
+</header>
+
+<main>
+  <section id="openScreen" class="card">
+    <h2>Il tuo diario, anche sul PC</h2>
+    <p>Questa pagina legge e scrive <strong>lo stesso archivio dell'app Diario sul telefono</strong>:
+       il file <strong><code>diario-sync.zip</code></strong> che l'app mantiene nella cartella condivisa
+       (nel tuo caso la cartella <strong>NoteMuse</strong> su Google Drive).</p>
+    <ol id="openSteps">
+      <li>Assicurati che la cartella <strong>NoteMuse</strong> sia sincronizzata sul PC
+          (con Google Drive per desktop la trovi tra le cartelle del computer).</li>
+      <li>Premi il pulsante qui sotto e scegli <strong><code>diario-sync.zip</code></strong> dentro NoteMuse.</li>
+      <li>Leggi, scrivi e modifica le voci: in Chrome o Edge la pagina <strong>salva da sola</strong>
+          dopo qualche secondo, e il telefono ritrova tutto alla prossima sincronizzazione.</li>
+    </ol>
+    <div id="reopenBox" style="display:none;text-align:center;padding:10px 0 4px">
+      <p style="margin:0 0 14px">Ho ricordato il tuo diario: <strong id="reopenName"></strong>.<br>
+        Il browser chiede una conferma per riaprirlo: basta un clic.</p>
+      <button id="reopenBtn" class="primary big-open" type="button">📂 Riapri diario-sync.zip</button>
+      <p style="margin:14px 0 0"><button id="changeFileBtn" type="button"
+        style="background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit">Cambia file…</button></p>
+    </div>
+    <button id="openBtn" class="primary big-open" type="button">📂 Apri diario-sync.zip</button>
+    <p id="openMsg" style="color:var(--muted);font-size:14px"></p>
+    <p id="fsNote" style="color:var(--muted);font-size:14px"></p>
+    <div class="note">🔒 <strong>I dati restano sul tuo PC.</strong> Questa pagina non invia niente a nessun
+      server: funziona anche senza connessione, e puoi tenerla sul computer o caricarla sul tuo hosting —
+      in entrambi i casi il diario viene letto solo dal file che scegli tu.</div>
+    <div class="warn">⏰ I promemoria che imposti da qui <strong>suonano sul telefono</strong> dopo la
+      sincronizzazione: la webapp non può notificare a pagina chiusa. Lo sblocco con impronta
+      resta una cosa del telefono e qui non si applica.</div>
+  </section>
+
+  <section id="statusBar" class="card">
+    <span>📁</span><span class="file" id="fileName"></span>
+    <span id="saveStatus" role="status"></span>
+    <div class="spacer" style="flex:1"></div>
+    <button id="backupBtn" type="button">⬇ Scarica backup</button>
+    <button id="saveAsBtn" type="button">Salva con nome…</button>
+    <button id="saveBtn" class="primary" type="button">💾 Salva</button>
+  </section>
+
+  <div id="layout">
+    <aside id="sidebar" class="card">
+      <h3>Calendario</h3>
+      <div class="calHead">
+        <button type="button" id="calPrev" aria-label="Mese precedente">‹</button>
+        <span class="calTitle" id="calTitle"></span>
+        <button type="button" id="calNext" aria-label="Mese successivo">›</button>
+      </div>
+      <div class="calGrid" id="calGrid"></div>
+      <button type="button" id="calAll" class="sideBtn">📅 Tutte le date</button>
+      <h3 style="margin-top:24px">Tag</h3>
+      <div id="tagList"></div>
+    </aside>
+    <section id="blogCol">
+      <div id="blogTools">
+        <button id="newBtn" class="primary" type="button">✏️ Nuova voce</button>
+        <span id="countLine"></span>
+      </div>
+      <div id="filterBar" class="card"></div>
+      <div id="entryList"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Diario webapp — un solo file HTML, nessuna libreria esterna. Legge e scrive <code>diario-sync.zip</code>
+  nello stesso formato dell'app Android (voci, foto, note vocali, promemoria, cancellazioni).
+  Se il telefono sincronizza mentre lavori qui, al salvataggio le due versioni vengono unite
+  voce per voce tenendo la più recente.
+</footer>
+
+<dialog id="editor">
+  <h2 id="editorTitle">Nuova voce</h2>
+  <label for="fTitle">Titolo</label>
+  <input type="text" id="fTitle" placeholder="Titolo della voce">
+  <label for="fBody">Testo</label>
+  <textarea id="fBody" placeholder="Scrivi qui…"></textarea>
+  <div class="row2">
+    <div>
+      <label for="fDate">Data e ora della voce</label>
+      <input type="datetime-local" id="fDate">
+    </div>
+    <div>
+      <label for="fPlace">Luogo</label>
+      <input type="text" id="fPlace" placeholder="Dove eri?">
+    </div>
+  </div>
+  <label>Umore</label>
+  <div class="moods" id="fMoods"></div>
+  <label for="fActivities">Attività (separate da virgola)</label>
+  <input type="text" id="fActivities" placeholder="Es. Lavoro, Famiglia">
+  <div class="actChips" id="actChips"></div>
+  <label>Foto</label>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <button id="photoBtn" type="button">🖼 Scegli foto dal PC…</button>
+    <button id="photoRemoveBtn" type="button" class="danger" style="display:none">Rimuovi foto</button>
+    <span id="photoName" style="color:var(--muted);font-size:14px"></span>
+  </div>
+  <img id="editorPhotoPreview" alt="Anteprima foto">
+  <input type="file" id="photoInput" accept="image/*" hidden>
+  <div class="row2">
+    <div>
+      <label for="fReminder">Promemoria (facoltativo)</label>
+      <input type="datetime-local" id="fReminder">
+    </div>
+    <div>
+      <label>&nbsp;</label>
+      <div class="checkline" style="margin-top:4px">
+        <input type="checkbox" id="fReminderDone"><span>Promemoria già fatto</span>
+      </div>
+      <button id="reminderClearBtn" type="button" style="margin-top:8px">Togli promemoria</button>
+    </div>
+  </div>
+  <p style="color:var(--muted);font-size:13.5px">⏰ Il promemoria suonerà sul telefono dopo la sincronizzazione.</p>
+  <div class="actions">
+    <button id="editorSave" class="primary" type="button">Salva voce</button>
+    <button id="editorCancel" type="button">Annulla</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+/*CORE-START*/
+/* ============================================================
+   Nucleo Diario web: ZIP (store+deflate) in JS puro, formato
+   diario-sync.zip identico all'app Android, merge newest-wins.
+   Nessuna libreria esterna: CompressionStream nativo.
+   ============================================================ */
+const DiarioCore = (() => {
+  const enc = new TextEncoder(), dec = new TextDecoder("utf-8");
+
+  // ---------- CRC32 ----------
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function fingerprint(bytes) { return bytes.length + ":" + crc32(bytes).toString(16); }
+
+  async function streamThrough(bytes, transform) {
+    const stream = new Blob([bytes]).stream().pipeThrough(transform);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function deflateRaw(bytes) {
+    if (typeof CompressionStream === "undefined") return null;
+    try { return await streamThrough(bytes, new CompressionStream("deflate-raw")); }
+    catch (e) { return null; }
+  }
+  async function inflateRaw(bytes) {
+    if (typeof DecompressionStream === "undefined")
+      throw new Error("Questo browser non sa decomprimere lo zip: usa Chrome o Edge aggiornati.");
+    return streamThrough(bytes, new DecompressionStream("deflate-raw"));
+  }
+
+  // ---------- Lettura ZIP ----------
+  async function readZip(bytes) {
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    // Trova End Of Central Directory (firma PK\x05\x06) dalla fine.
+    let eocd = -1;
+    const minPos = Math.max(0, bytes.length - 22 - 65536);
+    for (let i = bytes.length - 22; i >= minPos; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("Il file scelto non è uno zip valido.");
+    const count = dv.getUint16(eocd + 10, true);
+    let cd = dv.getUint32(eocd + 16, true);
+    const files = new Map();
+    for (let n = 0; n < count; n++) {
+      if (dv.getUint32(cd, true) !== 0x02014b50) throw new Error("Archivio zip danneggiato (directory centrale).");
+      const method = dv.getUint16(cd + 10, true);
+      const crc = dv.getUint32(cd + 16, true);
+      const compSize = dv.getUint32(cd + 20, true);
+      const nameLen = dv.getUint16(cd + 28, true);
+      const extraLen = dv.getUint16(cd + 30, true);
+      const commentLen = dv.getUint16(cd + 32, true);
+      const localOff = dv.getUint32(cd + 42, true);
+      const name = dec.decode(bytes.subarray(cd + 46, cd + 46 + nameLen));
+      cd += 46 + nameLen + extraLen + commentLen;
+      if (name.endsWith("/")) continue;
+      // Header locale: i dati seguono nome+extra locali.
+      if (dv.getUint32(localOff, true) !== 0x04034b50) throw new Error("Archivio zip danneggiato (header locale).");
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const comp = bytes.subarray(dataStart, dataStart + compSize);
+      let data;
+      if (method === 0) data = new Uint8Array(comp);
+      else if (method === 8) data = await inflateRaw(comp);
+      else throw new Error("Metodo di compressione zip non supportato (" + method + ") per " + name);
+      if (crc32(data) !== crc) throw new Error("File danneggiato nello zip: " + name);
+      files.set(name, data);
+    }
+    return files;
+  }
+
+  // ---------- Scrittura ZIP ----------
+  function dosDateTime(d) {
+    const year = Math.max(1980, d.getFullYear());
+    const date = ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2);
+    return { date, time };
+  }
+  async function writeZip(items) {
+    // items: [{name, data:Uint8Array, compress:boolean}]
+    const chunks = [], central = [];
+    let offset = 0;
+    const now = dosDateTime(new Date());
+    for (const item of items) {
+      const nameBytes = enc.encode(item.name);
+      const crc = crc32(item.data);
+      let method = 0, payload = item.data;
+      if (item.compress && item.data.length > 64) {
+        const def = await deflateRaw(item.data);
+        if (def && def.length < item.data.length) { method = 8; payload = def; }
+      }
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);            // versione minima
+      local.setUint16(6, 0x0800, true);        // flag UTF-8
+      local.setUint16(8, method, true);
+      local.setUint16(10, now.time, true);
+      local.setUint16(12, now.date, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, payload.length, true);
+      local.setUint32(22, item.data.length, true);
+      local.setUint16(26, nameBytes.length, true);
+      local.setUint16(28, 0, true);
+      chunks.push(new Uint8Array(local.buffer), nameBytes, payload);
+
+      const cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true);
+      cen.setUint16(4, 20, true);
+      cen.setUint16(6, 20, true);
+      cen.setUint16(8, 0x0800, true);
+      cen.setUint16(10, method, true);
+      cen.setUint16(12, now.time, true);
+      cen.setUint16(14, now.date, true);
+      cen.setUint32(16, crc, true);
+      cen.setUint32(20, payload.length, true);
+      cen.setUint32(24, item.data.length, true);
+      cen.setUint16(28, nameBytes.length, true);
+      cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nameBytes);
+      offset += 30 + nameBytes.length + payload.length;
+    }
+    const cdSize = central.reduce((s, c) => s + c.length, 0);
+    const eocd = new DataView(new ArrayBuffer(22));
+    eocd.setUint32(0, 0x06054b50, true);
+    eocd.setUint16(8, items.length, true);
+    eocd.setUint16(10, items.length, true);
+    eocd.setUint32(12, cdSize, true);
+    eocd.setUint32(16, offset, true);
+    const all = [...chunks, ...central, new Uint8Array(eocd.buffer)];
+    const total = all.reduce((s, c) => s + c.length, 0);
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (const c of all) { out.set(c, pos); pos += c.length; }
+    return out;
+  }
+
+  // ---------- Modello dati (stesso formato dell'app Android) ----------
+  function newUuid() {
+    if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, ch => {
+      const r = Math.random() * 16 | 0, v = ch === "x" ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+  // Valori predefiniti come Sync.entryFromJson: i campi sconosciuti
+  // dell'oggetto grezzo restano intatti perché lavoriamo sull'oggetto stesso.
+  function normalizeEntry(e) {
+    if (!e || typeof e !== "object") e = {};
+    if (!e.uuid) e.uuid = newUuid();
+    if (typeof e.ts !== "number") e.ts = Date.now();
+    if (typeof e.updatedAt !== "number") e.updatedAt = e.ts;
+    if (typeof e.deleted !== "boolean") e.deleted = !!e.deleted;
+    for (const k of ["title", "body", "activities", "place", "prompt", "reflection", "photo", "audio"])
+      if (typeof e[k] !== "string") e[k] = e[k] == null ? "" : String(e[k]);
+    if (typeof e.mood !== "number") e.mood = -1;
+    if (typeof e.lat !== "number") e.lat = 0;
+    if (typeof e.lon !== "number") e.lon = 0;
+    if (typeof e.hasLoc !== "boolean") e.hasLoc = !!e.hasLoc;
+    if (typeof e.reminderAt !== "number") e.reminderAt = 0;
+    if (typeof e.reminderDone !== "boolean") e.reminderDone = !!e.reminderDone;
+    return e;
+  }
+  function blankEntry(now) {
+    return normalizeEntry({
+      uuid: newUuid(), title: "", body: "", ts: now, updatedAt: now, deleted: false,
+      mood: -1, activities: "", place: "", lat: 0, lon: 0, hasLoc: false,
+      prompt: "", reflection: "", reminderAt: 0, reminderDone: false, photo: "", audio: ""
+    });
+  }
+  function touch(e, now) { e.updatedAt = Math.max(now, (e.updatedAt || 0) + 1); }
+
+  // Stato: {root, entries[], media:Map, other:Map}
+  async function parseSyncZip(bytes) {
+    const files = await readZip(bytes);
+    let root = null, entries = null;
+    if (files.has("sync.json")) {
+      root = JSON.parse(dec.decode(files.get("sync.json")));
+      if (root && Array.isArray(root.entries)) entries = root.entries;
+    }
+    if (!entries && files.has("entries.json")) {
+      const arr = JSON.parse(dec.decode(files.get("entries.json")));
+      if (Array.isArray(arr)) entries = arr;
+    }
+    if (!entries) throw new Error("Nello zip non trovo le voci del diario (sync.json): è il file giusto?");
+    if (!root || typeof root !== "object") root = {};
+    const media = new Map(), other = new Map();
+    for (const [name, data] of files) {
+      if (name === "sync.json" || name === "entries.json") continue;
+      if (name.startsWith("media/")) media.set(name, data);
+      else other.set(name, data);
+    }
+    return { root, entries: entries.map(normalizeEntry), media, other };
+  }
+
+  async function buildSyncZip(state, deviceId, now) {
+    const root = state.root;
+    if (root.format == null) root.format = 1;
+    if (!root.app) root.app = "Diario";
+    root.deviceId = deviceId;
+    root.syncedAt = now;
+    root.entries = state.entries;
+    const items = [
+      { name: "sync.json", data: enc.encode(JSON.stringify(root, null, 2)), compress: true },
+      { name: "entries.json", data: enc.encode(JSON.stringify(state.entries, null, 2)), compress: true }
+    ];
+    for (const name of [...state.media.keys()].sort())
+      items.push({ name, data: state.media.get(name), compress: false });
+    for (const name of [...state.other.keys()].sort())
+      items.push({ name, data: state.other.get(name), compress: true });
+    return writeZip(items);
+  }
+
+  // ---------- Merge: stesse regole di SyncMerge.java ----------
+  function indexEntries(list) {
+    const m = new Map();
+    for (const e of list) {
+      if (!e || !e.uuid) continue;
+      const prev = m.get(e.uuid);
+      if (!prev || e.updatedAt >= prev.updatedAt) m.set(e.uuid, e);
+    }
+    return m;
+  }
+  // local = stato corrente in pagina, remote = file riletto da disco.
+  function mergeStates(local, remote) {
+    const l = indexEntries(local.entries), r = indexEntries(remote.entries);
+    const order = [...l.keys()];
+    for (const k of r.keys()) if (!l.has(k)) order.push(k);
+    const entries = [];
+    let localChanged = false, remoteChanged = false;
+    const remoteWonMedia = new Set();
+    for (const uuid of order) {
+      const a = l.get(uuid), b = r.get(uuid);
+      let winner;
+      if (!a) winner = b;
+      else if (!b) winner = a;
+      else if (b.updatedAt > a.updatedAt) winner = b;
+      else if (a.updatedAt > b.updatedAt) winner = a;
+      else if (b.deleted && !a.deleted) winner = b;
+      else winner = a;
+      entries.push(winner);
+      if (winner !== a) localChanged = true;
+      if (winner !== b) remoteChanged = true;
+      if (winner === b && b) { if (b.photo) remoteWonMedia.add(b.photo); if (b.audio) remoteWonMedia.add(b.audio); }
+    }
+    // Media: unione; a parità di nome vince il lato della voce vincente,
+    // altrimenti la copia locale (quella che l'utente sta guardando).
+    const media = new Map(remote.media);
+    for (const [name, data] of local.media) {
+      if (!remoteWonMedia.has(name) || !media.has(name)) media.set(name, data);
+    }
+    const other = new Map(remote.other);
+    for (const [name, data] of local.other) other.set(name, data);
+    // Radice: conserva i campi sconosciuti di entrambi (locale vince).
+    const root = Object.assign({}, remote.root, local.root);
+    return { state: { root, entries, media, other }, localChanged, remoteChanged };
+  }
+
+  function extOf(name, fallback) {
+    const base = String(name || "").split(/[\\/]/).pop();
+    const dot = base.lastIndexOf(".");
+    if (dot > 0 && dot < base.length - 1) {
+      const ext = base.substring(dot).toLowerCase();
+      if (ext.length <= 6 && /^\.[a-z0-9]+$/.test(ext)) return ext;
+    }
+    return fallback;
+  }
+  function mediaName(uuid, kind, fileName) {
+    return "media/" + uuid + (kind === "photo" ? "-foto" : "-audio") +
+      extOf(fileName, kind === "photo" ? ".jpg" : ".m4a");
+  }
+
+  return { crc32, fingerprint, readZip, writeZip, parseSyncZip, buildSyncZip,
+           mergeStates, blankEntry, normalizeEntry, touch, newUuid, mediaName, extOf };
+})();
+/*CORE-END*/
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MOOD_EMOJI = ["😞","😕","😐","🙂","😄"];
+const MOOD_NAME = ["Molto giù","Giù","Neutro","Bene","Benissimo"];
+const ACTIVITIES = ["Lavoro","Famiglia","Amici","Sport","Fotografia","Musica","Lettura",
+  "Cucina","Viaggio","Natura","Tecnologia","Riposo","Studio","Casa"];
+const hasFS = typeof window.showOpenFilePicker === "function";
+
+// ---------- Tema ----------
+const THEMES = ["auto", "light", "dark", "vetro-azzurro", "vetro-rosa", "vetro-viola"];
+function applyTheme() {
+  let pref = localStorage.getItem("diario-web-theme") || "auto";
+  if (!THEMES.includes(pref)) pref = "auto";
+  // Il tema vale solo per questa webapp sul PC: non tocca l'app Android.
+  document.documentElement.dataset.theme =
+    pref === "auto"
+      ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      : pref;
+  $("themeSel").value = pref;
+}
+$("themeSel").onchange = () => {
+  localStorage.setItem("diario-web-theme", $("themeSel").value);
+  applyTheme();
+};
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+applyTheme();
+
+function deviceId() {
+  let id = localStorage.getItem("diario-web-device");
+  if (!id) { id = "web-" + DiarioCore.newUuid(); localStorage.setItem("diario-web-device", id); }
+  return id;
+}
+
+// ---------- Stato ----------
+let state = null;            // {root, entries, media, other}
+let fileHandle = null;       // FileSystemFileHandle (Chrome/Edge) o null
+let fileName = "";
+let originalBytes = null;    // ultimi byte letti/scritti (per backup)
+let openedFingerprint = "";  // impronta del file come lo abbiamo letto/scritto
+let objectUrls = [];
+
+/*AUTOSAVE-START*/
+/* Salvataggio automatico con debounce, come Notes Drive: ogni modifica
+   programma un salvataggio dopo qualche secondo di inattività; se un
+   salvataggio è in corso e arrivano altre modifiche, ne viene accodato
+   un altro alla fine del precedente. Logica pura, testabile da sola. */
+function createSaveController(opts) {
+  let timer = null, saving = false, queued = false, queuedManual = false;
+  let failed = false, gen = 0, savedGen = 0, lastSavedAt = null;
+  const isDirty = () => gen > savedGen;
+  function notify() {
+    if (opts.onState) opts.onState({ dirty: isDirty(), saving, failed, lastSavedAt });
+  }
+  function schedule() {
+    if (!opts.canSave()) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => { timer = null; flush(false); }, opts.delay);
+  }
+  function markDirty() { gen++; failed = false; notify(); schedule(); }
+  async function flush(manual) {
+    clearTimeout(timer); timer = null;
+    if (saving) { queued = true; queuedManual = queuedManual || !!manual; notify(); return; }
+    if (!isDirty() && !manual) { notify(); return; }
+    saving = true; failed = false; notify();
+    const genAtStart = gen;
+    try {
+      await opts.save(!!manual);
+      savedGen = Math.max(savedGen, genAtStart);
+      lastSavedAt = Date.now();
+    } catch (e) {
+      failed = true; queued = false; queuedManual = false;
+      saving = false; notify();
+      if (opts.onError) opts.onError(e);
+      return;
+    }
+    saving = false; notify();
+    if (queued) { const m = queuedManual; queued = false; queuedManual = false; flush(m); }
+    else if (isDirty()) schedule();
+  }
+  function reset() {
+    clearTimeout(timer); timer = null;
+    gen = 0; savedGen = 0; failed = false; queued = false; queuedManual = false;
+    lastSavedAt = null; notify();
+  }
+  return { markDirty, flush, reset,
+    get dirty() { return isDirty(); },
+    get saving() { return saving; },
+    get failed() { return failed; } };
+}
+/*AUTOSAVE-END*/
+
+const saveCtl = createSaveController({
+  delay: 2500,
+  canSave: () => !!(state && fileHandle),
+  save: manual => doSave(manual),
+  onError: e => toast("Salvataggio non riuscito: " + e.message +
+    " Le modifiche sono ancora nella pagina: tocca l'avviso in alto per riprovare.", 9000),
+  onState: paintSaveStatus
+});
+function paintSaveStatus(st) {
+  const el = $("saveStatus");
+  let cls = "", txt = "";
+  if (st.saving) { cls = "saving"; txt = "Salvataggio…"; }
+  else if (st.failed) { cls = "error"; txt = "⚠ Salvataggio non riuscito — tocca per riprovare"; }
+  else if (st.dirty) {
+    cls = "dirty";
+    txt = fileHandle ? "● Modifiche non salvate"
+      : "● Modifiche non salvate — premi Salva per scaricare il file";
+  } else if (st.lastSavedAt) {
+    cls = "saved";
+    txt = "✓ Salvato alle " + new Intl.DateTimeFormat("it-IT",
+      { hour: "2-digit", minute: "2-digit" }).format(new Date(st.lastSavedAt));
+  }
+  el.className = cls ? cls + " on" : "";
+  el.textContent = txt;
+  el.title = st.failed ? "Riprova a salvare" : "";
+}
+$("saveStatus").onclick = () => { if (saveCtl.failed) saveCtl.flush(true); };
+function markDirty() { saveCtl.markDirty(); }
+window.addEventListener("beforeunload", e => {
+  if (saveCtl.dirty || saveCtl.saving || saveCtl.failed) {
+    e.preventDefault(); e.returnValue = "";
+  }
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault(); if (state) saveCtl.flush(true);
+  }
+});
+
+let toastTimer = null;
+function toast(msg, ms) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), ms || 4200);
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+const fmtDay = new Intl.DateTimeFormat("it-IT",
+  { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+const fmtTime = new Intl.DateTimeFormat("it-IT", { hour:"2-digit", minute:"2-digit" });
+const fmtShort = new Intl.DateTimeFormat("it-IT",
+  { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
+function whenText(ts) {
+  const d = new Date(ts);
+  return fmtDay.format(d) + " · " + fmtTime.format(d);
+}
+function mimeOf(name) {
+  const ext = DiarioCore.extOf(name, "");
+  return { ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".png":"image/png",
+    ".webp":"image/webp", ".gif":"image/gif", ".heic":"image/heic",
+    ".m4a":"audio/mp4", ".mp3":"audio/mpeg", ".ogg":"audio/ogg",
+    ".wav":"audio/wav", ".aac":"audio/aac", ".3gp":"audio/3gpp" }[ext] || "application/octet-stream";
+}
+function mediaUrl(name) {
+  const data = state && state.media.get(name);
+  if (!data) return null;
+  const url = URL.createObjectURL(new Blob([data], { type: mimeOf(name) }));
+  objectUrls.push(url);
+  return url;
+}
+function revokeUrls() { objectUrls.forEach(u => URL.revokeObjectURL(u)); objectUrls = []; }
+
+// ---------- Apertura file ----------
+$("fsNote").textContent = hasFS
+  ? "Con Chrome o Edge la pagina ricorda il file scelto e alle prossime aperture lo riapre " +
+    "da sola (se il browser chiede conferma, basta un clic); le modifiche si salvano da sole " +
+    "dopo qualche secondo, senza premere Salva. " +
+    "Il ricordo vale per questo browser su questo PC: aprire la pagina dall'hosting oppure dal file " +
+    "locale sono due origini diverse, e ognuna ricorda il suo file."
+  : "Con questo browser il file va riselezionato a ogni apertura e il salvataggio automatico non " +
+    "è possibile: è un limite del browser, che non permette alla pagina di ricordare e riscrivere " +
+    "lo stesso file, quindi dovrai premere Salva e rimettere tu il file scaricato nella cartella " +
+    "NoteMuse. Con Chrome o Edge invece la pagina ricorda il diario, lo riapre da sola e salva " +
+    "automaticamente dopo qualche secondo.";
+
+// ---------- Memoria del file (handle in IndexedDB) ----------
+// Il database resta il file in NoteMuse: qui si ricorda solo QUALE file aprire,
+// mai una copia dei dati.
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    try {
+      const req = indexedDB.open("diario-web", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("handles");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    } catch (e) { reject(e); }
+  });
+}
+async function idbCall(mode, run) {
+  const db = await idbOpen();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction("handles", mode);
+      const req = run(tx.objectStore("handles"));
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+      tx.onerror = () => reject(tx.error);
+    });
+  } finally { db.close(); }
+}
+async function rememberHandle(handle) {
+  if (!handle) return;
+  try { await idbCall("readwrite", st => st.put({ handle, name: handle.name }, "diario")); }
+  catch (e) { /* memoria non disponibile: si riselezionerà il file, pazienza */ }
+}
+async function forgetHandle() {
+  try { await idbCall("readwrite", st => st.delete("diario")); } catch (e) {}
+}
+function showPickerScreen(msg) {
+  $("reopenBox").style.display = "none";
+  $("openSteps").style.display = "";
+  $("openBtn").style.display = "";
+  if (msg) $("openMsg").textContent = msg;
+}
+function showReopenScreen(name) {
+  $("openSteps").style.display = "none";
+  $("openBtn").style.display = "none";
+  $("openMsg").textContent = "";
+  $("reopenName").textContent = name;
+  $("reopenBtn").textContent = "📂 Riapri " + name;
+  $("reopenBox").style.display = "";
+}
+async function loadFromHandle(handle) {
+  const file = await handle.getFile();
+  await loadBytes(new Uint8Array(await file.arrayBuffer()), handle, file.name);
+}
+async function tryReopenRemembered() {
+  if (!hasFS) return;
+  let rec = null;
+  try { rec = await idbCall("readonly", st => st.get("diario")); } catch (e) { return; }
+  const handle = rec && rec.handle;
+  if (!handle || typeof handle.getFile !== "function") return;
+  const name = handle.name || rec.name || "diario-sync.zip";
+  let perm = "prompt";
+  try {
+    if (handle.queryPermission) perm = await handle.queryPermission({ mode: "readwrite" });
+  } catch (e) { perm = "prompt"; }
+  if (perm === "granted") {
+    try { await loadFromHandle(handle); return; }
+    catch (e) {
+      await forgetHandle();
+      showPickerScreen("Il file ricordato «" + name + "» non è più raggiungibile " +
+        "(spostato o rinominato?): scegli di nuovo diario-sync.zip qui sotto.");
+      return;
+    }
+  }
+  showReopenScreen(name);
+  let reopening=false;
+  const doReopen=async()=>{
+    if(reopening)return; reopening=true;
+    try{ await $("reopenBtn").onclick(); }finally{ reopening=false; }
+  };
+  // App installata: prova subito a chiedere il permesso (se Chrome lo concede
+  // in modo permanente, le prossime aperture non chiedono nulla); altrimenti
+  // basta il primo tocco o tasto ovunque, senza dover centrare il pulsante.
+  setTimeout(doReopen,50);
+  const firstGesture=e=>{if(e.target&&e.target.closest&&e.target.closest("#reopenBtn,#changeFileBtn"))return;document.removeEventListener("pointerdown",firstGesture,true);document.removeEventListener("keydown",firstGesture,true);doReopen();};
+  document.addEventListener("pointerdown",firstGesture,true);
+  document.addEventListener("keydown",firstGesture,true);
+  $("reopenBtn").onclick = async () => {
+    let p = "granted";
+    try {
+      if (handle.requestPermission) p = await handle.requestPermission({ mode: "readwrite" });
+    } catch (e) { return; /* senza gesto utente Chrome rifiuta: resta il pulsante */ }
+    if (p !== "granted") {
+      if (navigator.userActivation && navigator.userActivation.hasBeenActive)
+        toast("Permesso negato: premi di nuovo «Riapri» e consenti l'accesso al file, " +
+          "oppure scegli un altro file con «Cambia file…».", 8000);
+      return;
+    }
+    try {
+      await loadFromHandle(handle);
+    } catch (e) {
+      await forgetHandle();
+      showPickerScreen("Il file ricordato «" + name + "» non è più raggiungibile " +
+        "(spostato o rinominato?): scegli di nuovo diario-sync.zip qui sotto.");
+    }
+  };
+  $("changeFileBtn").onclick = openFile;
+}
+
+async function openFile() {
+  if (saveCtl.saving) { toast("Salvataggio in corso: aspetta un attimo e riprova."); return; }
+  if (saveCtl.dirty && !confirm("Ci sono modifiche non ancora salvate: aprire un altro file le perderà. Continuare?")) return;
+  try {
+    if (hasFS) {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: "Archivio Diario", accept: { "application/zip": [".zip"] } }],
+        multiple: false
+      });
+      // Chiedi subito anche il permesso di scrittura (siamo in un gesto
+      // utente): così l'autosalvataggio non dovrà chiedere nulla dopo.
+      try { if (handle.requestPermission) await handle.requestPermission({ mode: "readwrite" }); }
+      catch (e) { /* se negato, l'autosalvataggio lo segnalerà e si potrà riprovare */ }
+      const file = await handle.getFile();
+      await loadBytes(new Uint8Array(await file.arrayBuffer()), handle, file.name);
+    } else {
+      const input = document.createElement("input");
+      input.type = "file"; input.accept = ".zip,application/zip";
+      input.onchange = async () => {
+        const file = input.files[0];
+        if (file) await loadBytes(new Uint8Array(await file.arrayBuffer()), null, file.name);
+      };
+      input.click();
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    toast("Apertura non riuscita: " + e.message, 7000);
+  }
+}
+$("openBtn").onclick = openFile;
+$("openBtnTop").onclick = openFile;
+
+async function loadBytes(bytes, handle, name) {
+  const parsed = await DiarioCore.parseSyncZip(bytes);
+  state = parsed; fileHandle = handle; fileName = name;
+  if (handle) rememberHandle(handle);
+  originalBytes = bytes; openedFingerprint = DiarioCore.fingerprint(bytes);
+  saveCtl.reset();
+  $("fileName").textContent = name;
+  $("openScreen").style.display = "none";
+  $("statusBar").style.display = "flex";
+  $("layout").style.display = "grid";
+  $("openBtnTop").style.display = "";
+  $("search").style.display = "";
+  $("sortSel").style.display = "";
+  renderAll();
+  const n = state.entries.filter(e => !e.deleted).length;
+  toast("Diario aperto: " + n + (n === 1 ? " voce." : " voci."));
+}
+
+// ---------- Blog: note al centro, calendario e tag a sinistra ----------
+let filterDay = "";    // "2026-12-23" oppure "" = tutte le date
+let filterTag = "";    // attività scelta oppure "" = tutti i tag
+let calCursor = null;  // primo giorno del mese mostrato nel mini calendario
+
+function dayKey(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function tagsOf(e) {
+  return (e.activities || "").split(",").map(x => x.trim()).filter(Boolean);
+}
+function reminderGroup(e) { return e.reminderAt <= 0 ? 2 : (e.reminderDone ? 1 : 0); }
+function sortedEntries(list) {
+  const mode = Number($("sortSel").value);
+  const byId = (a, b) => a.uuid < b.uuid ? -1 : 1;
+  return list.slice().sort((a, b) => {
+    let c = 0;
+    if (mode === 1) c = a.ts - b.ts || a.updatedAt - b.updatedAt;
+    else if (mode === 2) c = b.updatedAt - a.updatedAt || b.ts - a.ts;
+    else if (mode === 3) {
+      c = reminderGroup(a) - reminderGroup(b);
+      if (!c && reminderGroup(a) < 2) c = a.reminderAt - b.reminderAt;
+      if (!c) c = b.ts - a.ts;
+    } else c = b.ts - a.ts || b.updatedAt - a.updatedAt;
+    return c || byId(a, b);
+  });
+}
+function visibleEntries() {
+  const q = $("search").value.trim().toLowerCase();
+  let list = state.entries.filter(e => !e.deleted);
+  if (filterDay) list = list.filter(e => dayKey(e.ts) === filterDay);
+  if (filterTag) list = list.filter(e => tagsOf(e).includes(filterTag));
+  if (q) list = list.filter(e =>
+    (e.title + " " + e.body + " " + e.activities + " " + e.place).toLowerCase().includes(q));
+  return sortedEntries(list);
+}
+function renderAll() { renderSidebar(); renderBlog(); }
+
+function renderSidebar() {
+  if (!calCursor) { const n = new Date(); calCursor = new Date(n.getFullYear(), n.getMonth(), 1); }
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  $("calTitle").textContent =
+    new Intl.DateTimeFormat("it-IT", { month: "long", year: "numeric" }).format(calCursor);
+  const withNotes = new Set(state.entries.filter(e => !e.deleted).map(e => dayKey(e.ts)));
+  const todayKey = dayKey(Date.now());
+  const firstDow = (new Date(y, m, 1).getDay() + 6) % 7;  // lunedì = 0
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  let html = ["Lu","Ma","Me","Gi","Ve","Sa","Do"].map(d => '<span class="dow">' + d + "</span>").join("");
+  for (let i = 0; i < firstDow; i++) html += "<span></span>";
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = dayKey(new Date(y, m, d).getTime());
+    const cls = ["calDay"];
+    if (withNotes.has(key)) cls.push("has");
+    if (key === todayKey) cls.push("today");
+    if (key === filterDay) cls.push("sel");
+    html += '<button type="button" class="' + cls.join(" ") + '" data-day="' + key +
+      '" title="' + (withNotes.has(key) ? "Mostra le voci di questo giorno" : "Nessuna voce questo giorno") +
+      '">' + d + "</button>";
+  }
+  $("calGrid").innerHTML = html;
+  $("calGrid").querySelectorAll(".calDay").forEach(b => b.onclick = () => {
+    filterDay = filterDay === b.dataset.day ? "" : b.dataset.day;
+    renderAll();
+  });
+  // Tag = attività delle voci, con conteggio
+  const counts = new Map();
+  state.entries.filter(e => !e.deleted).forEach(e =>
+    tagsOf(e).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+  const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "it"));
+  $("tagList").innerHTML =
+    '<button type="button" class="tagBtn' + (!filterTag ? " sel" : "") + '" data-tag="">Tutti</button>' +
+    (tags.length
+      ? tags.map(([t, n]) => '<button type="button" class="tagBtn' +
+          (t === filterTag ? " sel" : "") + '" data-tag="' + esc(t) + '">🏷 ' + esc(t) +
+          '<span class="n">' + n + "</span></button>").join("")
+      : '<span style="color:var(--muted);font-size:13.5px">Nessun tag ancora: le attività delle voci compariranno qui.</span>');
+  $("tagList").querySelectorAll(".tagBtn").forEach(b => b.onclick = () => {
+    filterTag = filterTag === b.dataset.tag ? "" : b.dataset.tag;
+    renderAll();
+  });
+}
+$("calPrev").onclick = () => { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1); renderSidebar(); };
+$("calNext").onclick = () => { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1); renderSidebar(); };
+$("calAll").onclick = () => { filterDay = ""; renderAll(); };
+
+function renderFilterBar() {
+  const bar = $("filterBar");
+  const parts = [];
+  if (filterDay) parts.push("📅 " + fmtDay.format(new Date(filterDay + "T12:00:00")));
+  if (filterTag) parts.push("🏷 " + esc(filterTag));
+  const q = $("search").value.trim();
+  if (q) parts.push("🔍 «" + esc(q) + "»");
+  bar.classList.toggle("on", parts.length > 0);
+  bar.innerHTML = parts.length
+    ? "<span>Mostro solo:</span>" + parts.map(x => '<span class="filterChip">' + x + "</span>").join("") +
+      '<button type="button" id="clearFilters">✕ Azzera filtri</button>'
+    : "";
+  const cf = $("clearFilters");
+  if (cf) cf.onclick = () => {
+    filterDay = ""; filterTag = ""; $("search").value = ""; renderAll();
+  };
+}
+
+function renderBlog() {
+  revokeUrls();
+  renderFilterBar();
+  const list = visibleEntries();
+  const total = state.entries.filter(e => !e.deleted).length;
+  $("countLine").textContent = list.length === total
+    ? total + (total === 1 ? " voce" : " voci")
+    : list.length + " di " + total + " voci";
+  const box = $("entryList");
+  if (!list.length) {
+    box.innerHTML = '<div class="card emptyBlog">' +
+      (total ? "Nessuna voce con questi filtri.<br>Prova ad azzerarli per vederle tutte."
+             : "Nessuna voce ancora: creane una con “Nuova voce”.") + "</div>";
+    return;
+  }
+  box.innerHTML = list.map(e => {
+    const chips = [];
+    if (e.mood >= 0 && e.mood <= 4) chips.push(MOOD_EMOJI[e.mood] + " " + MOOD_NAME[e.mood]);
+    tagsOf(e).forEach(t => chips.push("🏷 " + esc(t)));
+    if (e.place) chips.push("📍 " + esc(e.place));
+    if (e.prompt) chips.push("💡 " + esc(e.prompt));
+    const photo = e.photo && state.media.has(e.photo)
+      ? '<img class="photo" alt="Foto della voce" title="Tocca per ingrandire" src="' + mediaUrl(e.photo) + '">'
+      : (e.photo ? '<p class="metaLine">🖼 Foto non presente nell\'archivio.</p>' : "");
+    const audio = e.audio && state.media.has(e.audio)
+      ? '<div class="metaLine">🎙 Nota vocale</div><audio controls src="' + mediaUrl(e.audio) + '"></audio>'
+      : (e.audio ? '<p class="metaLine">🎙 Nota vocale non presente nell\'archivio.</p>' : "");
+    const reminder = e.reminderAt > 0
+      ? '<p class="reminder' + (e.reminderDone ? " done" : "") + '">' +
+        (e.reminderDone ? "✅ Promemoria fatto: " : "⏰ Promemoria: ") +
+        esc(fmtShort.format(new Date(e.reminderAt))) + "</p>" : "";
+    return '<article class="card post' +
+      '" data-uuid="' + e.uuid + '" title="Clicca per modificare">' +
+      '<div class="when">' + esc(whenText(e.ts)) + "</div>" +
+      "<h2>" + esc(e.title || "(senza titolo)") + "</h2>" +
+      (chips.length ? '<div class="chips">' + chips.map(c => '<span class="chip">' + c + "</span>").join("") + "</div>" : "") +
+      photo +
+      (e.body ? '<div class="body">' + esc(e.body) + "</div>" : "") +
+      audio + reminder +
+      '<div class="actions">' +
+        '<button type="button" class="primary" data-act="edit">✏️ Modifica</button>' +
+        (e.reminderAt > 0
+          ? '<button type="button" data-act="reminder">' +
+            (e.reminderDone ? "↩ Segna promemoria da fare" : "✅ Segna promemoria fatto") + "</button>" : "") +
+        '<button type="button" class="danger" data-act="delete">🗑 Elimina</button>' +
+      "</div></article>";
+  }).join("");
+  box.querySelectorAll(".post").forEach(el => {
+    const e = state.entries.find(x => x.uuid === el.dataset.uuid);
+    el.onclick = ev => {
+      if (ev.target.closest("button,audio")) return;
+      const img = ev.target.closest("img.photo");
+      if (img) { window.open(img.src, "_blank"); return; }
+      openEditor(e);
+    };
+    el.querySelector('[data-act="edit"]').onclick = () => openEditor(e);
+    const rt = el.querySelector('[data-act="reminder"]');
+    if (rt) rt.onclick = () => {
+      e.reminderDone = !e.reminderDone;
+      DiarioCore.touch(e, Date.now());
+      markDirty(); renderAll();
+      toast(e.reminderDone ? "Promemoria segnato come fatto." : "Promemoria riaperto.");
+    };
+    el.querySelector('[data-act="delete"]').onclick = () => {
+      if (!confirm("Eliminare questa voce? La cancellazione arriverà anche sul telefono alla prossima sincronizzazione.")) return;
+      e.deleted = true;
+      DiarioCore.touch(e, Date.now());
+      markDirty(); renderAll();
+      toast(fileHandle ? "Voce eliminata. Salvataggio automatico tra qualche secondo…"
+                       : "Voce eliminata. Ricordati di premere Salva.");
+    };
+  });
+}
+$("search").addEventListener("input", renderBlog);
+$("sortSel").addEventListener("change", () => {
+  localStorage.setItem("diario-web-sort", $("sortSel").value); renderBlog();
+});
+$("sortSel").value = localStorage.getItem("diario-web-sort") || "0";
+function currentEntry() {
+  return state && editingUuid ? state.entries.find(e => e.uuid === editingUuid && !e.deleted) : null;
+}
+
+// ---------- Editor ----------
+let editingUuid = null;
+let editorMood = -1;
+let pendingPhoto = null;   // {bytes, name} nuova foto scelta
+let photoRemoved = false;
+
+function buildMoods() {
+  $("fMoods").innerHTML =
+    '<button type="button" data-mood="-1" title="Nessun umore">—<small>Nessuno</small></button>' +
+    MOOD_EMOJI.map((em, i) =>
+      '<button type="button" data-mood="' + i + '">' + em + "<small>" + MOOD_NAME[i] + "</small></button>").join("");
+  $("fMoods").querySelectorAll("button").forEach(b => b.onclick = () => {
+    editorMood = Number(b.dataset.mood); paintMoods();
+  });
+}
+function paintMoods() {
+  $("fMoods").querySelectorAll("button").forEach(b =>
+    b.classList.toggle("sel", Number(b.dataset.mood) === editorMood));
+}
+function buildActivityChips() {
+  $("actChips").innerHTML = ACTIVITIES.map(a =>
+    '<button type="button" data-act="' + esc(a) + '">' + esc(a) + "</button>").join("");
+  $("actChips").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const cur = $("fActivities").value.split(",").map(s => s.trim()).filter(Boolean);
+    const i = cur.indexOf(b.dataset.act);
+    if (i >= 0) cur.splice(i, 1); else cur.push(b.dataset.act);
+    $("fActivities").value = cur.join(", ");
+    paintActivityChips();
+  });
+}
+function paintActivityChips() {
+  const cur = $("fActivities").value.split(",").map(s => s.trim());
+  $("actChips").querySelectorAll("button").forEach(b =>
+    b.classList.toggle("sel", cur.includes(b.dataset.act)));
+}
+$("fActivities").addEventListener("input", paintActivityChips);
+
+function toLocalInput(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+    "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function fromLocalInput(v) {
+  if (!v) return 0;
+  const t = new Date(v).getTime();
+  return isNaN(t) ? 0 : t;
+}
+function paintEditorPhoto(entry) {
+  const img = $("editorPhotoPreview");
+  let url = null, label = "";
+  if (pendingPhoto) {
+    url = URL.createObjectURL(new Blob([pendingPhoto.bytes], { type: mimeOf(pendingPhoto.name) }));
+    objectUrls.push(url); label = pendingPhoto.name;
+  } else if (!photoRemoved && entry && entry.photo && state.media.has(entry.photo)) {
+    url = mediaUrl(entry.photo); label = "Foto attuale della voce";
+  }
+  img.style.display = url ? "block" : "none";
+  if (url) img.src = url;
+  $("photoName").textContent = label;
+  $("photoRemoveBtn").style.display = url ? "" : "none";
+}
+function openEditor(entry) {
+  editingUuid = entry ? entry.uuid : null;
+  pendingPhoto = null; photoRemoved = false;
+  $("editorTitle").textContent = entry ? "Modifica voce" : "Nuova voce";
+  $("fTitle").value = entry ? entry.title : "";
+  $("fBody").value = entry ? entry.body : "";
+  $("fDate").value = toLocalInput(entry ? entry.ts : Date.now());
+  $("fPlace").value = entry ? entry.place : "";
+  editorMood = entry ? entry.mood : -1; paintMoods();
+  $("fActivities").value = entry ? entry.activities : ""; paintActivityChips();
+  $("fReminder").value = entry && entry.reminderAt > 0 ? toLocalInput(entry.reminderAt) : "";
+  $("fReminderDone").checked = !!(entry && entry.reminderDone);
+  paintEditorPhoto(entry);
+  $("editor").showModal();
+  $("fTitle").focus();
+}
+$("newBtn").onclick = () => openEditor(null);
+$("editorCancel").onclick = () => $("editor").close();
+$("reminderClearBtn").onclick = () => { $("fReminder").value = ""; $("fReminderDone").checked = false; };
+$("photoBtn").onclick = () => $("photoInput").click();
+$("photoInput").onchange = async () => {
+  const file = $("photoInput").files[0];
+  $("photoInput").value = "";
+  if (!file) return;
+  pendingPhoto = { bytes: new Uint8Array(await file.arrayBuffer()), name: file.name };
+  photoRemoved = false;
+  paintEditorPhoto(currentEntry());
+};
+$("photoRemoveBtn").onclick = () => {
+  pendingPhoto = null; photoRemoved = true;
+  paintEditorPhoto(currentEntry());
+};
+$("editorSave").onclick = () => {
+  const title = $("fTitle").value.trim(), body = $("fBody").value.trim();
+  if (!title && !body && !pendingPhoto) {
+    toast("Scrivi almeno un titolo o un testo."); return;
+  }
+  const now = Date.now();
+  let e = editingUuid ? state.entries.find(x => x.uuid === editingUuid) : null;
+  if (!e) { e = DiarioCore.blankEntry(now); state.entries.push(e); }
+  e.title = title; e.body = body;
+  e.ts = fromLocalInput($("fDate").value) || now;
+  e.place = $("fPlace").value.trim();
+  e.mood = editorMood;
+  e.activities = $("fActivities").value.split(",").map(s => s.trim()).filter(Boolean).join(", ");
+  e.reminderAt = fromLocalInput($("fReminder").value);
+  e.reminderDone = e.reminderAt > 0 ? $("fReminderDone").checked : false;
+  e.deleted = false;
+  if (pendingPhoto) {
+    const name = DiarioCore.mediaName(e.uuid, "photo", pendingPhoto.name);
+    state.media.set(name, pendingPhoto.bytes);
+    e.photo = name;
+  } else if (photoRemoved) {
+    e.photo = "";   // il file resta nell'archivio: lo ripulirà l'app, nessun dato perso
+  }
+  DiarioCore.touch(e, now);
+  markDirty();
+  $("editor").close();
+  renderAll();
+  toast(fileHandle ? "Voce salvata. La scrivo nel file tra qualche secondo…"
+                   : "Voce salvata nella pagina. Premi 💾 Salva per scaricare il file aggiornato.");
+};
+
+// ---------- Salvataggio ----------
+function download(bytes, name) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function backupName() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return "diario-sync-backup-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+    "-" + p(d.getHours()) + p(d.getMinutes()) + ".zip";
+}
+$("backupBtn").onclick = async () => {
+  if (!state) return;
+  const bytes = originalBytes || await DiarioCore.buildSyncZip(state, deviceId(), Date.now());
+  download(bytes, backupName());
+  toast("Backup scaricato: è la copia del file come l'hai aperto/l'ultima volta salvato.");
+};
+
+$("saveBtn").onclick = () => { if (state) saveCtl.flush(true); };
+
+async function ensureWritePermission(handle, interactive) {
+  if (!handle.queryPermission) return true;
+  const p = await handle.queryPermission({ mode: "readwrite" });
+  if (p === "granted") return true;
+  if (!interactive)
+    throw new Error("serve il permesso di scrittura sul file.");
+  return await handle.requestPermission({ mode: "readwrite" }) === "granted";
+}
+
+async function doSave(manual) {
+    let mergedNote = "";
+    if (fileHandle) {
+      if (!await ensureWritePermission(fileHandle, manual))
+        throw new Error("permesso di scrittura negato sul file.");
+      // Il file è cambiato da quando l'abbiamo aperto? (telefono sincronizzato)
+      const diskFile = await fileHandle.getFile();
+      const diskBytes = new Uint8Array(await diskFile.arrayBuffer());
+      if (DiarioCore.fingerprint(diskBytes) !== openedFingerprint) {
+        const remote = await DiarioCore.parseSyncZip(diskBytes);
+        const merged = DiarioCore.mergeStates(state, remote);
+        state = merged.state;
+        mergedNote = " Il file era cambiato nel frattempo (sincronizzazione del telefono): " +
+          "ho unito le due versioni voce per voce, tenendo la più recente.";
+        renderAll();
+      }
+      const bytes = await DiarioCore.buildSyncZip(state, deviceId(), Date.now());
+      const writable = await fileHandle.createWritable();
+      await writable.write(bytes);
+      await writable.close();
+      originalBytes = bytes;
+      openedFingerprint = DiarioCore.fingerprint(bytes);
+      if (mergedNote) toast("Diario salvato in «" + fileName + "»." + mergedNote, 8000);
+    } else {
+      const bytes = await DiarioCore.buildSyncZip(state, deviceId(), Date.now());
+      download(bytes, "diario-sync.zip");
+      originalBytes = bytes;
+      openedFingerprint = DiarioCore.fingerprint(bytes);
+      toast("Ho scaricato diario-sync.zip aggiornato: rimettilo nella cartella NoteMuse " +
+        "sostituendo quello vecchio, così il telefono lo sincronizza. " +
+        "Con Chrome o Edge il salvataggio è automatico e questo passaggio non serve.", 9000);
+    }
+}
+
+$("saveAsBtn").onclick = async () => {
+  if (!state) return;
+  if (saveCtl.saving) { toast("Salvataggio in corso: aspetta un attimo e riprova."); return; }
+  if (!hasFS || !window.showSaveFilePicker) {
+    const bytes = await DiarioCore.buildSyncZip(state, deviceId(), Date.now());
+    download(bytes, "diario-sync.zip");
+    toast("File scaricato: mettilo nella cartella NoteMuse.");
+    return;
+  }
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: "diario-sync.zip",
+      types: [{ description: "Archivio Diario", accept: { "application/zip": [".zip"] } }]
+    });
+    // Se il file scelto esiste già ed è un diario, unisci invece di schiacciare.
+    try {
+      const existing = await handle.getFile();
+      if (existing.size > 0) {
+        const diskBytes = new Uint8Array(await existing.arrayBuffer());
+        if (DiarioCore.fingerprint(diskBytes) !== openedFingerprint) {
+          const remote = await DiarioCore.parseSyncZip(diskBytes);
+          state = DiarioCore.mergeStates(state, remote).state;
+          renderAll();
+          toast("Il file scelto conteneva già un diario: ho unito le voci, tenendo le più recenti.", 8000);
+        }
+      }
+    } catch (e) { /* file nuovo o non un diario: si scrive e basta */ }
+    fileHandle = handle; fileName = handle.name;
+    rememberHandle(handle);
+    $("fileName").textContent = fileName;
+    markDirty();
+    await saveCtl.flush(true);
+  } catch (e) {
+    if (e && e.name !== "AbortError") toast("Salvataggio non riuscito: " + e.message, 7000);
+  }
+};
+
+buildMoods();
+buildActivityChips();
+tryReopenRemembered();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
