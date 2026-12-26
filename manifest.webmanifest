@@ -3,6 +3,7 @@
   "short_name": "Diario",
   "lang": "it",
   "description": "Diario sul PC: legge e scrive lo stesso diario-sync.zip dell'app Android.",
+  "id": "/diario/index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -27,6 +28,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "id": "/diario-web/index.html"
+  ]
 }

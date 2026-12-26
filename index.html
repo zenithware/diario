@@ -162,9 +162,12 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
 .tagBtn.sel{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:700}
 .tagBtn.sel .n{color:var(--on-primary)}
 #blogCol{min-width:0}
-#blogTools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-#newBtn{padding:12px 22px;font-size:16px}
-#countLine{color:var(--muted);font-size:13.5px}
+/* Nuova voce + conteggio nella sidebar, sotto calendario e tag, nello
+   stesso pezzo di vetro; sotto, la versione discreta. */
+#sideTools{margin-top:24px;padding-top:18px;border-top:1px solid var(--border)}
+#newBtn{width:100%;padding:12px 22px;font-size:16px;white-space:nowrap}
+#countLine{display:block;text-align:center;color:var(--muted);font-size:13.5px;margin-top:10px}
+#sideVersion{text-align:center;color:var(--muted);font-size:12px;margin-top:16px;opacity:.75}
 #filterBar{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;
   padding:10px 14px;font-size:14px}
 #filterBar.on{display:flex}
@@ -212,10 +215,88 @@ header #sortSel{width:auto;flex:none;border-radius:999px;padding:8px 12px;cursor
   #openScreen{padding:22px}
   .post{padding:20px}
 }
+
+/* ===== Prova petali sakura WebGL (copia di prova, effetto fedele) ===== */
+#petaliCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}
+html.petali-on #petaliCanvas{display:block}
+/* petali fermi: lo sfondo e' un'immagine vera (cattura del fotogramma),
+   il canvas sparisce */
+html.petali-on.petali-img #petaliCanvas{display:none}
+html.petali-on.petali-img body{background-color:#070b1e;background-image:var(--petali-img);
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  background-attachment:fixed}
+html.petali-on body{background:#070b1e}
+/* Il tema deve vedersi anche con i petali accesi: le card Vetro prendono
+   una tinta diversa per tema (prima erano tutte bianco semitrasparente
+   identiche, e lo sfondo del tema era coperto dal canvas opaco: cambiando
+   Vetro azzurro/rosa/viola non si vedeva quasi niente). Anche lo sfondo
+   petali cambia tinta col tema (uniformi nello shader). */
+html.petali-on[data-theme="vetro-azzurro"] body{background:#04122e}
+html.petali-on[data-theme="vetro-rosa"] body{background:#22081a}
+html.petali-on[data-theme="vetro-viola"] body{background:#120726}
+html.petali-on[data-theme="light"] body{background:#0a2027}
+html.petali-on[data-theme="dark"] body{background:#05070d}
+html.petali-on[data-theme="vetro-azzurro"] .card,html.petali-on[data-theme="vetro-azzurro"] .post{background:rgba(196,224,255,.60);border-color:rgba(150,200,255,.9)}
+html.petali-on[data-theme="vetro-rosa"] .card,html.petali-on[data-theme="vetro-rosa"] .post{background:rgba(255,214,232,.60);border-color:rgba(255,170,205,.9)}
+html.petali-on[data-theme="vetro-viola"] .card,html.petali-on[data-theme="vetro-viola"] .post{background:rgba(226,212,255,.60);border-color:rgba(196,165,255,.9)}
+html.petali-on[data-theme="vetro-azzurro"] header{background:rgba(170,210,255,.55)}
+html.petali-on[data-theme="vetro-rosa"] header{background:rgba(255,196,222,.55)}
+html.petali-on[data-theme="vetro-viola"] header{background:rgba(208,188,255,.55)}
+html.petali-on main,html.petali-on footer{position:relative;z-index:1}
+html.petali-on footer{color:#c9cdf0}
+/* conteggio e versione ora stanno dentro il vetro della sidebar:
+   testo scuro leggibile sulla card, non chiaro sullo sfondo petali */
+html.petali-on #sidebar #countLine,html.petali-on #sidebar #sideVersion{color:var(--muted)}
+html.petali-on header{box-shadow:0 6px 24px rgba(0,0,0,.35)}
+/* IMPORTANTE: questa regola deve stare DOPO le regole body per tema qui
+   sopra. Hanno la stessa specificita' e la shorthand background del tema
+   azzerava background-image: da fermo restava solo lo sfondo scuro e i
+   petali catturati sparivano. */
+html.petali-on.petali-img body{background-color:#070b1e;background-image:var(--petali-img);
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  background-attachment:fixed}
+#petaliBtn,#petaliFermiBtn{flex:none;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+#petaliFermiBtn:disabled{opacity:.45;cursor:default}
+/* ===== Bande in alto nascondibili (copia di prova) =====
+   Da nascoste l'header scivola su, la barra del database svanisce e i
+   margini negativi (impostati via JS pari alle altezze) fanno risalire
+   il contenuto: niente buchi vuoti. Resta sempre la linguetta in alto
+   a destra per farle ricomparire. */
+header{transition:transform .35s ease,opacity .3s ease,margin-bottom .35s ease,visibility 0s}
+html.header-hidden header{transform:translateY(-105%);opacity:0;pointer-events:none;
+  visibility:hidden;transition:transform .35s ease,opacity .3s ease,margin-bottom .35s ease,visibility 0s linear .35s}
+html.header-noanim header,html.header-noanim #headerTab,html.header-noanim #statusBar{transition:none!important}
+/* Anche la barra del database (nome file, indicatore e pulsanti di
+   salvataggio) si nasconde insieme alla banda in alto. */
+#statusBar{transition:transform .35s ease,opacity .3s ease,margin-bottom .35s ease,visibility 0s}
+html.header-hidden #statusBar{transform:translateY(-14px);opacity:0;pointer-events:none;
+  visibility:hidden;transition:transform .35s ease,opacity .3s ease,margin-bottom .35s ease,visibility 0s linear .35s}
+/* Errore di salvataggio mentre le bande sono nascoste: la linguetta
+   diventa un avviso ben visibile finche' l'errore non si risolve. */
+html.header-save-error #headerTab{background:var(--warn-bg);color:var(--warn-text);
+  font-weight:700;box-shadow:0 6px 22px rgba(179,38,30,.45);animation:headerTabPulse 1.2s ease-in-out infinite alternate}
+@keyframes headerTabPulse{from{box-shadow:0 6px 14px rgba(179,38,30,.30)}to{box-shadow:0 6px 26px rgba(179,38,30,.65)}}
+#headerHideBtn{flex:none;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+#headerTab{position:fixed;top:0;right:18px;z-index:40;min-height:38px;padding:6px 18px;
+  border-radius:0 0 14px 14px;border-top:none;background:var(--surface);color:var(--text);
+  box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translateY(-110%);
+  transition:transform .35s ease;white-space:nowrap}
+html.header-hidden #headerTab{transform:translateY(0)}
+html.petali-on #headerTab{background:rgba(255,255,255,.72);backdrop-filter:blur(14px) saturate(1.4);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4)}
+html.header-save-error #headerTab{background:var(--warn-bg);color:var(--warn-text)}
+#headerHideBtn:focus-visible,#headerTab:focus-visible{outline:3px solid var(--accent,var(--primary));outline-offset:2px}
+#sidebar{transition:top .35s ease}
+html.header-hidden #sidebar{top:14px}
+@media(prefers-reduced-motion:reduce){
+  header,#headerTab,#sidebar,#statusBar{transition:none!important}
+  html.header-save-error #headerTab{animation:none!important}
+}
 </style>
 </head>
 <body>
-<header>
+<canvas id="petaliCanvas" aria-hidden="true"></canvas>
+<header id="topBar">
   <span class="logo" aria-hidden="true">📔</span>
   <div>
     <h1>Diario</h1>
@@ -238,8 +319,12 @@ header #sortSel{width:auto;flex:none;border-radius:999px;padding:8px 12px;cursor
     <option value="vetro-rosa">🩷 Vetro rosa</option>
     <option value="vetro-viola">💜 Vetro viola</option>
   </select>
+  <button id="petaliBtn" type="button" aria-pressed="true" title="Effetto petali di ciliegio sullo sfondo">🌸 Petali: sì</button>
+  <button id="petaliFermiBtn" type="button" aria-pressed="false" title="Ferma i petali: lo sfondo diventa un'immagine statica dietro le card">⏸ Petali fermi: no</button>
   <button id="openBtnTop" type="button" style="display:none" title="Scegli un altro diario-sync.zip (diventerà quello ricordato)">Cambia file</button>
+  <button id="headerHideBtn" type="button" aria-expanded="true" aria-controls="topBar statusBar" title="Nascondi le bande in alto (ricerca, tema, petali, database e salvataggio)">⌃ Nascondi</button>
 </header>
+<button id="headerTab" type="button" aria-expanded="false" aria-controls="topBar statusBar" aria-label="Mostra le bande in alto" title="Mostra le bande in alto (ricerca, tema, petali, database e salvataggio)" tabindex="-1" aria-hidden="true">⌄</button>
 
 <main>
   <section id="openScreen" class="card">
@@ -293,12 +378,13 @@ header #sortSel{width:auto;flex:none;border-radius:999px;padding:8px 12px;cursor
       <button type="button" id="calAll" class="sideBtn">📅 Tutte le date</button>
       <h3 style="margin-top:24px">Tag</h3>
       <div id="tagList"></div>
-    </aside>
-    <section id="blogCol">
-      <div id="blogTools">
+      <div id="sideTools">
         <button id="newBtn" class="primary" type="button">✏️ Nuova voce</button>
         <span id="countLine"></span>
+        <div id="sideVersion">Diario V. 0.26.0</div>
       </div>
+    </aside>
+    <section id="blogCol">
       <div id="filterBar" class="card"></div>
       <div id="entryList"></div>
     </section>
@@ -1405,6 +1491,475 @@ tryReopenRemembered();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
+</script>
+
+<script>
+/* ===== Effetto petali sakura WebGL — copia di prova =====
+   Riproduzione fedele dell'effetto: migliaia di petali in 3D con vento
+   diagonale, rotazione con ribaltamento, profondità di campo (petali
+   vicini grandi e sfocati, lontani piccoli e nitidi), alone luminoso
+   (glow nello shader) e sfondo blu notte. Shader scritti per questa
+   pagina; nessuna libreria esterna. Solo sfondo: non tocca dati,
+   sincronizzazione, autosave o temi. */
+(function(){
+  "use strict";
+  var btn = document.getElementById("petaliBtn");
+  var btnFermi = document.getElementById("petaliFermiBtn");
+  var canvas = document.getElementById("petaliCanvas");
+  if(!btn || !btnFermi || !canvas) return;
+  var KEY = "diario-web-petali";
+  var KEY_FERMI = "diario-web-petali-fermi";
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gl = null;
+  /* preserveDrawingBuffer: serve per catturare il fotogramma da fermo
+     con toDataURL in modo affidabile su tutte le GPU/driver */
+  try{ gl = canvas.getContext("webgl", {alpha:false, antialias:false, depth:false, stencil:false, preserveDrawingBuffer:true})
+        || canvas.getContext("experimental-webgl", {preserveDrawingBuffer:true}); }catch(e){ gl = null; }
+  if(!gl){
+    btn.disabled = true;
+    btn.textContent = "🌸 Petali: n/d";
+    btn.title = "WebGL non disponibile in questo browser: effetto petali non attivo";
+    btn.setAttribute("aria-pressed","false");
+    btnFermi.disabled = true;
+    return;
+  }
+
+  var N = 2600; /* petali */
+
+  var BG_VS = "attribute vec2 aPos; varying vec2 vUv;" +
+    "void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }";
+  /* colori di sfondo per tema: cambiando tema cambia anche la tinta
+     dello sfondo petali, cosi' la differenza si vede subito */
+  var PALETTE = {
+    "light":        {basso:[0.016,0.07,0.09],  alto:[0.05,0.20,0.24],  alone:[0.05,0.22,0.20], alone2:[0.10,0.16,0.05], tint:[1.0,0.92,0.95]},
+    "dark":         {basso:[0.008,0.010,0.030],alto:[0.030,0.045,0.11],alone:[0.10,0.05,0.16], alone2:[0.02,0.04,0.10], tint:[0.92,0.88,1.0]},
+    "vetro-azzurro":{basso:[0.008,0.030,0.10], alto:[0.03,0.14,0.34],  alone:[0.05,0.20,0.34], alone2:[0.02,0.10,0.22], tint:[0.88,0.94,1.05]},
+    "vetro-rosa":   {basso:[0.07,0.012,0.055], alto:[0.24,0.05,0.16],  alone:[0.34,0.08,0.18], alone2:[0.16,0.03,0.12], tint:[1.05,0.88,0.94]},
+    "vetro-viola":  {basso:[0.030,0.012,0.09], alto:[0.13,0.05,0.30],  alone:[0.22,0.07,0.30], alone2:[0.08,0.03,0.20], tint:[0.98,0.90,1.05]}
+  };
+  function palette(){
+    var t = document.documentElement.dataset ? document.documentElement.dataset.theme : "";
+    return PALETTE[t] || PALETTE["vetro-viola"];
+  }
+  var BG_FS = "precision mediump float; varying vec2 vUv; uniform float uTime;" +
+    "uniform vec3 uBasso; uniform vec3 uAlto; uniform vec3 uAlone; uniform vec3 uAlone2;" +
+    "void main(){" +
+    " vec3 col = mix(uBasso, uAlto, pow(vUv.y,1.25));" +
+    " float alone = exp(-pow(distance(vUv, vec2(0.82,0.92)),2.0)*3.2);" +
+    " col += uAlone * alone * (0.75 + 0.25*sin(uTime*0.25));" +
+    " float alone2 = exp(-pow(distance(vUv, vec2(0.08,0.10)),2.0)*4.0);" +
+    " col += uAlone2 * alone2;" +
+    " float vig = 1.0-smoothstep(0.45,1.25,distance(vUv,vec2(0.5,0.48)));" +
+    " col *= mix(0.72,1.0,vig);" +
+    " gl_FragColor = vec4(col,1.0); }";
+
+  var PT_VS = [
+    "attribute vec2 aCorner;",
+    "attribute vec4 aSeed;",
+    "uniform float uTime;",
+    "uniform float uAspect;",
+    "varying vec2 vUv;",
+    "varying float vBlur;",
+    "varying float vAlpha;",
+    "varying float vShade;",
+    "varying float vRand;",
+    "float hash(float n){ return fract(sin(n)*43758.5453123); }",
+    "void main(){",
+    " float r1 = hash(aSeed.w*12.9898);",
+    " float r2 = hash(aSeed.w*78.233);",
+    " float r3 = hash(aSeed.w*37.719);",
+    " float r4 = hash(aSeed.w*91.17);",
+    " vRand = r4;",
+    " vec3 area = vec3(24.0,14.0,13.0);",
+    " vec3 vel = vec3(0.85+0.80*r1, -(0.95+0.85*r2), 0.25+0.55*r3);",
+    " vec3 pos = mod(aSeed.xyz + vel*uTime + area, 2.0*area) - area;",
+    " pos.x += sin(uTime*0.65 + r1*39.0)*0.38;",
+    " pos.y += cos(uTime*0.5 + r2*31.0)*0.20;",
+    " float dist = 19.0 - pos.z;",
+    " float focal = 1.35;",
+    " vec2 center = vec2(pos.x*focal/(dist*uAspect), pos.y*focal/dist);",
+    " float ax = r2*6.2831 + uTime*(0.55+0.95*r1);",
+    " float ay = r3*6.2831 + uTime*(0.45+0.85*r4);",
+    " float az = r1*6.2831 + uTime*(0.25+0.45*r2);",
+    " float sx = cos(ay); float sy = cos(ax);",
+    " if(abs(sx) < 0.16) sx = 0.16*sign(sx+0.001);",
+    " if(abs(sy) < 0.16) sy = 0.16*sign(sy+0.001);",
+    " vShade = 0.72 + 0.5*abs(sx*sy);",
+    " float size = (0.40 + 0.38*r4) * focal / dist;",
+    " vec2 off = vec2(aCorner.x*sx*1.75*size/uAspect, aCorner.y*sy*1.75*size);",
+    " float ca = cos(az); float sa = sin(az);",
+    " off = mat2(ca,-sa,sa,ca) * off;",
+    " vUv = aCorner*1.75;",
+    " float blur = clamp(abs(dist-19.0)/11.0, 0.0, 1.0);",
+    " if(dist < 19.0) blur = clamp(blur*1.2, 0.0, 1.0);",
+    " vBlur = blur;",
+    " float edge = (1.0-smoothstep(19.0,24.0,abs(pos.x))) * (1.0-smoothstep(10.5,14.0,abs(pos.y)));",
+    " float zfade = 1.0-smoothstep(10.0,13.0,abs(pos.z));",
+    " vAlpha = edge * zfade * (0.97 - 0.42*blur);",
+    " gl_Position = vec4(center + off, 0.0, 1.0);",
+    "}"
+  ].join("\n");
+
+  var PT_FS = [
+    "precision mediump float;",
+    "varying vec2 vUv;",
+    "varying float vBlur;",
+    "varying float vAlpha;",
+    "varying float vShade;",
+    "varying float vRand;",
+    "uniform vec3 uTint;",
+    "void main(){",
+    " vec2 p = vUv;",
+    " float soft = mix(0.035, 0.55, vBlur);",
+    " float q = pow(abs(p.x/0.80),2.4) + pow(abs(p.y/0.98),2.4);",
+    " float body = 1.0 - smoothstep(0.86-soft, 1.02+soft, q);",
+    " float notch = smoothstep(0.20-soft*0.5, 0.36+soft, length(p-vec2(0.0,1.02)));",
+    " body *= notch;",
+    " float vein = exp(-abs(p.x)*16.0) * smoothstep(-1.0,0.2,p.y) * (1.0-smoothstep(0.3,1.0,p.y));",
+    " vec3 centro = vec3(1.0,0.90,0.94);",
+    " vec3 bordo  = vec3(0.98,0.55,0.72);",
+    " vec3 col = mix(centro, bordo, clamp(q,0.0,1.0));",
+    " col = mix(col, vec3(1.0,0.78,0.86), vein*0.55);",
+    " col *= vShade * uTint;",
+    " col = mix(col, vec3(1.0,0.82,0.90), vBlur*0.35);",
+    " float glow = exp(-dot(p,p)*1.55) * (0.30 + 0.85*vBlur);",
+    " float alpha = clamp(body*0.97 + glow*0.34, 0.0, 1.0) * vAlpha;",
+    " vec3 premul = col*body*vAlpha + vec3(1.0,0.62,0.78)*glow*0.30*vAlpha;",
+    " gl_FragColor = vec4(premul, alpha);",
+    "}"
+  ].join("\n");
+
+  function shader(type, src){
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){ gl.deleteShader(s); return null; }
+    return s;
+  }
+  function program(vs, fs){
+    var v = shader(gl.VERTEX_SHADER, vs), f = shader(gl.FRAGMENT_SHADER, fs);
+    if(!v || !f) return null;
+    var p = gl.createProgram();
+    gl.attachShader(p,v); gl.attachShader(p,f); gl.linkProgram(p);
+    if(!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    return p;
+  }
+  var bgProg = program(BG_VS, BG_FS);
+  var ptProg = program(PT_VS, PT_FS);
+  if(!bgProg || !ptProg){
+    btn.disabled = true; btn.textContent = "🌸 Petali: n/d";
+    btn.title = "Shader WebGL non compilati: effetto petali non attivo";
+    btnFermi.disabled = true;
+    return;
+  }
+
+  function buffer(data){
+    var b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    return b;
+  }
+  var bgBuf = buffer(new Float32Array([-1,-1, 1,-1, -1,1, 1,1]));
+
+  /* geometria petali: 2 triangoli per petalo, seme ripetuto sui vertici */
+  var seed = 123456789;
+  function rnd(){ seed = (seed*1103515245 + 12345) & 0x7fffffff; return seed/0x7fffffff; }
+  var corners = [-1,-1, 1,-1, -1,1,  -1,1, 1,-1, 1,1];
+  var cornerData = new Float32Array(N*6*2);
+  var seedData = new Float32Array(N*6*4);
+  for(var i=0;i<N;i++){
+    var sx=(rnd()*2-1)*24, sy=(rnd()*2-1)*14, sz=(rnd()*2-1)*13, sw=rnd()*100+1;
+    for(var v=0;v<6;v++){
+      cornerData[(i*6+v)*2]   = corners[v*2];
+      cornerData[(i*6+v)*2+1] = corners[v*2+1];
+      seedData[(i*6+v)*4]   = sx;
+      seedData[(i*6+v)*4+1] = sy;
+      seedData[(i*6+v)*4+2] = sz;
+      seedData[(i*6+v)*4+3] = sw;
+    }
+  }
+  var cornerBuf = buffer(cornerData);
+  var seedBuf = buffer(seedData);
+
+  var uBgTime = gl.getUniformLocation(bgProg,"uTime");
+  var uBasso = gl.getUniformLocation(bgProg,"uBasso");
+  var uAlto = gl.getUniformLocation(bgProg,"uAlto");
+  var uAlone = gl.getUniformLocation(bgProg,"uAlone");
+  var uAlone2 = gl.getUniformLocation(bgProg,"uAlone2");
+  var uTint = gl.getUniformLocation(ptProg,"uTint");
+  var uPtTime = gl.getUniformLocation(ptProg,"uTime");
+  var uPtAspect = gl.getUniformLocation(ptProg,"uAspect");
+  var aBgPos = gl.getAttribLocation(bgProg,"aPos");
+  var aCorner = gl.getAttribLocation(ptProg,"aCorner");
+  var aSeed = gl.getAttribLocation(ptProg,"aSeed");
+
+  var on = true;
+  try{ on = localStorage.getItem(KEY) !== "0"; }catch(e){}
+  var fermi = false; /* default: animazione in movimento */
+  try{ fermi = localStorage.getItem(KEY_FERMI) === "1"; }catch(e){}
+  var raf = 0, start = 0, elapsed = 0, last = 0, resizeTimer = 0;
+
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio||1, 1.5);
+    var w = Math.max(1, Math.round(window.innerWidth*dpr));
+    var h = Math.max(1, Math.round(window.innerHeight*dpr));
+    if(canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+    gl.viewport(0,0,canvas.width,canvas.height);
+  }
+  function draw(t){
+    resize();
+    gl.disable(gl.BLEND);
+    var pal = palette();
+    gl.useProgram(bgProg);
+    gl.uniform1f(uBgTime, t);
+    gl.uniform3fv(uBasso, pal.basso);
+    gl.uniform3fv(uAlto, pal.alto);
+    gl.uniform3fv(uAlone, pal.alone);
+    gl.uniform3fv(uAlone2, pal.alone2);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bgBuf);
+    gl.enableVertexAttribArray(aBgPos);
+    gl.vertexAttribPointer(aBgPos,2,gl.FLOAT,false,0,0);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    gl.disableVertexAttribArray(aBgPos);
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(ptProg);
+    gl.uniform1f(uPtTime, t);
+    gl.uniform3fv(uTint, pal.tint);
+    gl.uniform1f(uPtAspect, canvas.width/Math.max(1,canvas.height));
+    gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
+    gl.enableVertexAttribArray(aCorner);
+    gl.vertexAttribPointer(aCorner,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
+    gl.enableVertexAttribArray(aSeed);
+    gl.vertexAttribPointer(aSeed,4,gl.FLOAT,false,0,0);
+    gl.drawArrays(gl.TRIANGLES,0,N*6);
+    gl.disableVertexAttribArray(aCorner);
+    gl.disableVertexAttribArray(aSeed);
+  }
+  function frame(now){
+    raf = 0;
+    if(!on || fermi || document.hidden) return;
+    if(!start) start = now;
+    if(last) elapsed += Math.min(0.05,(now-last)/1000);
+    last = now;
+    draw(elapsed);
+    raf = requestAnimationFrame(frame);
+  }
+  function frozenTime(){
+    /* fotogramma ben distribuito: se l'animazione non e' ancora partita
+       (o e' appena partita) usa un istante gia' "pieno" di petali */
+    if(elapsed < 0.5) elapsed = 7.3;
+    return elapsed;
+  }
+  /* Petali fermi = immagine vera: si ridisegna un fotogramma pieno
+     (palette del tema corrente, viewport aggiornato, tempo congelato) e
+     lo si cattura con toDataURL; l'immagine diventa lo sfondo della
+     pagina e il canvas viene nascosto e fermato. JPEG per tenere leggera
+     la dataURL in memoria; canvas gia' limitato a DPR 1,5.
+     Prima di applicarla verifichiamo che il fotogramma contenga davvero
+     petali (campione di pixel chiari/rosa via readPixels): se la cattura
+     fosse vuota o solo scura, resta visibile il canvas congelato, mai
+     uno sfondo scuro vuoto. */
+  function frameHasPetals(){
+    try{
+      var cols = 32, rows = 18, bright = 0, total = 0;
+      var px = new Uint8Array(4);
+      for(var gy=0; gy<rows; gy++){
+        for(var gx=0; gx<cols; gx++){
+          var x = Math.floor((gx+0.5)*canvas.width/cols);
+          var y = Math.floor((gy+0.5)*canvas.height/rows);
+          gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          total++;
+          /* petalo: luminoso e con rosso dominante (rosa), lo sfondo
+             scuro dei temi resta molto sotto queste soglie */
+          if(px[0] > 110 && px[0] >= px[2] && (px[0]+px[1]+px[2]) > 300) bright++;
+        }
+      }
+      return bright >= Math.max(3, total*0.01);
+    }catch(e){ return true; /* se il controllo fallisce, fidati della cattura */ }
+  }
+  function setImageBackground(){
+    /* canvas visibile durante il ridisegno (niente paint intermedio:
+       tutto nello stesso giro), poi cattura immediata */
+    document.documentElement.classList.remove("petali-img");
+    draw(reduced ? 7.3 : frozenTime());
+    try{ gl.finish(); }catch(e){}
+    try{
+      if(!frameHasPetals()) throw new Error("fotogramma senza petali");
+      var url = canvas.toDataURL("image/jpeg", 0.85);
+      if(!url || url.length < 8000) throw new Error("cattura vuota");
+      document.documentElement.style.setProperty("--petali-img", 'url("' + url + '")');
+      document.documentElement.classList.add("petali-img");
+      return true;
+    }catch(e){
+      /* cattura non riuscita o vuota: resta il canvas congelato visibile
+         con i petali, mai lo sfondo scuro vuoto */
+      document.documentElement.classList.remove("petali-img");
+      document.documentElement.style.removeProperty("--petali-img");
+      draw(reduced ? 7.3 : frozenTime());
+      return false;
+    }
+  }
+  function clearImageBackground(){
+    document.documentElement.classList.remove("petali-img");
+    document.documentElement.style.removeProperty("--petali-img");
+  }
+  function play(){
+    if(!on) return;
+    if(reduced || fermi){ stop(); setImageBackground(); return; }
+    clearImageBackground();
+    if(!raf && !document.hidden){ last = 0; raf = requestAnimationFrame(frame); }
+  }
+  function stop(){
+    if(raf) cancelAnimationFrame(raf);
+    raf = 0; last = 0;
+  }
+  function apply(){
+    document.documentElement.classList.toggle("petali-on", on);
+    btn.textContent = on ? "🌸 Petali: sì" : "🌸 Petali: no";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btnFermi.textContent = fermi ? "⏸ Petali fermi: sì" : "⏸ Petali fermi: no";
+    btnFermi.setAttribute("aria-pressed", fermi ? "true" : "false");
+    /* secondo interruttore irrilevante se i petali sono spenti;
+       con prefers-reduced-motion sono gia' statici di suo */
+    btnFermi.disabled = !on || reduced;
+    btnFermi.title = reduced
+      ? "Petali gia' fermi: il sistema chiede meno animazioni"
+      : "Ferma i petali: lo sfondo diventa un'immagine statica dietro le card";
+    if(on) play(); else { stop(); clearImageBackground(); }
+  }
+  btn.addEventListener("click", function(){
+    on = !on;
+    try{ localStorage.setItem(KEY, on ? "1" : "0"); }catch(e){}
+    apply();
+  });
+  btnFermi.addEventListener("click", function(){
+    fermi = !fermi;
+    try{ localStorage.setItem(KEY_FERMI, fermi ? "1" : "0"); }catch(e){}
+    if(fermi) stop(); /* congela: elapsed resta dov'e', niente salti */
+    apply(); /* fermo: disegna un solo frame; ripreso: riparte da elapsed */
+  });
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) stop(); else play();
+  });
+  window.addEventListener("resize", function(){
+    if(!on || (!reduced && !fermi)) return; /* in movimento si ridisegna da se' */
+    /* da fermo lo sfondo e' un'immagine cover che si adatta da sola;
+       la ricatturiamo comunque alla nuova misura (stesso istante congelato)
+       cosi' non si sgrana se la finestra cresce */
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ if(on && (reduced || fermi)) setImageBackground(); }, 120);
+  });
+  /* cambio tema: in movimento la nuova tinta entra dal frame dopo;
+     da fermo l'immagine va ricatturata con la tinta del nuovo tema */
+  var themeSel = document.getElementById("themeSel");
+  if(themeSel) themeSel.addEventListener("change", function(){
+    if(on && (reduced || fermi)) setImageBackground();
+  });
+  canvas.addEventListener("webglcontextlost", function(ev){
+    ev.preventDefault(); stop();
+    document.documentElement.classList.remove("petali-on");
+    clearImageBackground();
+    btn.disabled = true; btn.textContent = "🌸 Petali: n/d";
+    btnFermi.disabled = true;
+  });
+  apply();
+})();
+</script>
+<script>
+/* ===== Bande in alto nascondibili — copia di prova =====
+   «⌃ Nascondi» nell'header fa scivolare su insieme la banda in alto
+   (titolo, ricerca, tema, petali) e la barra del database (nome del
+   file, indicatore e pulsanti di salvataggio); resta la linguetta «⌄»
+   in alto a destra, sempre raggiungibile, per farle ricomparire.
+   Scelta ricordata in localStorage (diario-web-header).
+   Se un salvataggio fallisce mentre le bande sono nascoste, la
+   linguetta diventa «⚠ Salvataggio non riuscito ⌄» (oltre al toast
+   gia' esistente) e resta cosi' finche' l'errore non si risolve:
+   un clic la riporta alle bande, dove l'avviso si puo' toccare per
+   riprovare. */
+(function(){
+  var header = document.getElementById("topBar");
+  var statusBar = document.getElementById("statusBar");
+  var saveStatus = document.getElementById("saveStatus");
+  var hideBtn = document.getElementById("headerHideBtn");
+  var tab = document.getElementById("headerTab");
+  if(!header || !hideBtn || !tab) return;
+  var KEY = "diario-web-header";
+  var hidden = false;
+  try{ hidden = localStorage.getItem(KEY) === "nascosto"; }catch(e){}
+
+  function saveError(){
+    return !!(saveStatus && saveStatus.classList.contains("error"));
+  }
+  function paintTab(){
+    var err = hidden && saveError();
+    document.documentElement.classList.toggle("header-save-error", err);
+    tab.textContent = err ? "⚠ Salvataggio non riuscito ⌄" : "⌄";
+    var label = err
+      ? "Salvataggio non riuscito: mostra le bande in alto per riprovare"
+      : "Mostra le bande in alto";
+    tab.setAttribute("aria-label", label);
+    tab.title = err ? label
+      : "Mostra le bande in alto (ricerca, tema, petali, database e salvataggio)";
+  }
+  function collapseMargins(){
+    /* margini negativi pari alle altezze: il contenuto risale e non
+       restano i buchi vuoti di header sticky e barra database */
+    header.style.marginBottom = hidden ? (-header.offsetHeight + "px") : "";
+    if(statusBar) statusBar.style.marginBottom =
+      (hidden && statusBar.offsetHeight) ? (-statusBar.offsetHeight + "px") : "";
+  }
+  function apply(){
+    document.documentElement.classList.toggle("header-hidden", hidden);
+    collapseMargins();
+    /* da nascoste niente focus dentro le bande; la linguetta invece
+       diventa raggiungibile anche da tastiera */
+    try{ header.inert = hidden; }catch(e){}
+    header.setAttribute("aria-hidden", hidden ? "true" : "false");
+    if(statusBar){
+      try{ statusBar.inert = hidden; }catch(e){}
+      statusBar.setAttribute("aria-hidden", hidden ? "true" : "false");
+    }
+    hideBtn.setAttribute("aria-expanded", hidden ? "false" : "true");
+    tab.setAttribute("aria-expanded", hidden ? "true" : "false");
+    tab.setAttribute("aria-hidden", hidden ? "false" : "true");
+    tab.tabIndex = hidden ? 0 : -1;
+    paintTab();
+  }
+  function setHidden(v, focusTarget){
+    hidden = v;
+    try{ localStorage.setItem(KEY, hidden ? "nascosto" : "visibile"); }catch(e){}
+    apply();
+    if(focusTarget) focusTarget.focus();
+  }
+  hideBtn.addEventListener("click", function(){ setHidden(true, tab); });
+  tab.addEventListener("click", function(){ setHidden(false, hideBtn); });
+  window.addEventListener("resize", function(){
+    if(hidden) collapseMargins();
+  });
+  /* La barra database compare solo a diario aperto e puo' cambiare
+     altezza (a capo su schermi stretti): se le bande sono nascoste,
+     il suo margine negativo va riallineato, altrimenti resta un buco. */
+  if(window.ResizeObserver){
+    var ro = new window.ResizeObserver(function(){ if(hidden) collapseMargins(); });
+    ro.observe(header);
+    if(statusBar) ro.observe(statusBar);
+  }
+  /* Errore di salvataggio da nascosto: segnalato sulla linguetta. */
+  if(saveStatus && window.MutationObserver){
+    new window.MutationObserver(paintTab).observe(saveStatus,
+      {attributes:true, attributeFilter:["class"]});
+  }
+  /* ripristino senza animazione: se erano nascoste, alla riapertura
+     sono gia' nascoste con la linguetta visibile, senza scivolamento */
+  document.documentElement.classList.add("header-noanim");
+  apply();
+  setTimeout(function(){
+    document.documentElement.classList.remove("header-noanim");
+  }, 60);
+})();
 </script>
 </body>
 </html>
